@@ -1,0 +1,998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Academy - Student Database Management System (SDMS)</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- CSS Design System -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- AlaSQL Client SQL Engine -->
+    <script src="alasql.min.js"></script>
+</head>
+<body class="dark-theme">
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-container">
+                    <svg class="logo-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                        <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/>
+                    </svg>
+                    <div class="logo-text">
+                        <span class="logo-brand">Apex Academy</span>
+                        <span class="logo-subtitle">Database System</span>
+                    </div>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <button class="nav-btn active" data-tab="dashboard" id="tab-btn-dashboard">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="9" rx="1"/>
+                        <rect x="14" y="3" width="7" height="5" rx="1"/>
+                        <rect x="14" y="12" width="7" height="9" rx="1"/>
+                        <rect x="3" y="16" width="7" height="5" rx="1"/>
+                    </svg>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-btn" data-tab="sql-workspace" id="tab-btn-sql-workspace">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <polyline points="4 17 10 11 4 5"/>
+                        <line x1="12" y1="19" x2="20" y2="19"/>
+                    </svg>
+                    <span>SQL Workspace</span>
+                </button>
+                <button class="nav-btn" data-tab="admin-portal" id="tab-btn-admin-portal">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                        <circle cx="9" cy="7" r="4"/>
+                        <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <span>Admin Portal</span>
+                </button>
+                <button class="nav-btn" data-tab="student-portal" id="tab-btn-student-portal">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                        <path d="M6 12v5c0 2 2 3 6 3s6-1 6-3v-5"/>
+                    </svg>
+                    <span>Student Portal</span>
+                </button>
+                <button class="nav-btn" data-tab="schema-viewer" id="tab-btn-schema-viewer">
+                    <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="3" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="3" width="7" height="7" rx="1"/>
+                        <rect x="14" y="14" width="7" height="7" rx="1"/>
+                        <rect x="3" y="14" width="7" height="7" rx="1"/>
+                        <line x1="10" y1="6.5" x2="14" y2="6.5"/>
+                        <line x1="10" y1="17.5" x2="14" y2="17.5"/>
+                        <line x1="6.5" y1="10" x2="6.5" y2="14"/>
+                    </svg>
+                    <span>Schema Map</span>
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="action-btn outline reset-btn" id="reset-db-btn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/>
+                    </svg>
+                    <span>Reset Database</span>
+                </button>
+                <button class="action-btn primary dump-btn" id="export-db-btn">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                    </svg>
+                    <span>Export SQL Dump</span>
+                </button>
+                <div class="db-status-badge">
+                    <span class="pulse-dot"></span>
+                    <span id="db-engine-label">AlaSQL engine active</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- App Header -->
+            <header class="main-header">
+                <div class="header-title-container">
+                    <h1 id="view-title">Dashboard Overview</h1>
+                    <p id="view-subtitle" class="text-secondary">Key performance metrics and database status summaries</p>
+                </div>
+                
+                <!-- System Quick Metrics -->
+                <div class="kpi-panel">
+                    <div class="kpi-card" id="kpi-students">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Total Students</span>
+                            <span class="kpi-value" id="kpi-total-students">0</span>
+                        </div>
+                        <div class="kpi-icon-wrapper student-theme">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-courses">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Active Courses</span>
+                            <span class="kpi-value" id="kpi-total-courses">0</span>
+                        </div>
+                        <div class="kpi-icon-wrapper course-theme">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                                <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-attendance">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Avg Attendance</span>
+                            <span class="kpi-value" id="kpi-avg-attendance">0%</span>
+                        </div>
+                        <div class="kpi-icon-wrapper attendance-theme">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                                <polyline points="22 4 12 14.01 9 11.01"/>
+                            </svg>
+                        </div>
+                    </div>
+                    <div class="kpi-card" id="kpi-dues">
+                        <div class="kpi-info">
+                            <span class="kpi-label">Outstanding Dues</span>
+                            <span class="kpi-value text-warning" id="kpi-outstanding-dues">$0</span>
+                        </div>
+                        <div class="kpi-icon-wrapper due-theme">
+                            <svg class="kpi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="12" y1="1" x2="12" y2="23"/>
+                                <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dashboard Panel -->
+            <section class="tab-panel active" id="panel-dashboard">
+                <div class="dashboard-grid">
+                    <!-- Quick Statistics / Summary Lists -->
+                    <div class="card grid-span-2">
+                        <div class="card-header">
+                            <h3 class="card-title">Top Academic Performers</h3>
+                            <span class="card-badge bg-primary-soft">SQL query JOIN / ORDER BY</span>
+                        </div>
+                        <div class="card-body no-padding">
+                            <div class="table-responsive">
+                                <table class="data-table" id="top-performers-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Student ID</th>
+                                            <th>Student Name</th>
+                                            <th>Subject</th>
+                                            <th>Marks</th>
+                                            <th>Grade</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <!-- Loaded Dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Class Grade Distribution</h3>
+                            <span class="card-badge bg-success-soft">SQL GROUP BY</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="grade-distribution-container" id="grade-distribution-list">
+                                <!-- Loaded Dynamically -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card grid-span-2">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Database Operations</h3>
+                            <span class="card-badge bg-info-soft">System SQL Logs</span>
+                        </div>
+                        <div class="card-body no-padding">
+                            <div class="sql-log-terminal" id="sql-log-terminal">
+                                <!-- Populated by JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Quick Actions</h3>
+                        </div>
+                        <div class="card-body quick-actions-container">
+                            <button class="quick-action-card" onclick="app.navigateToTab('sql-workspace')">
+                                <div class="action-icon text-primary">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="4 17 10 11 4 5"/>
+                                        <line x1="12" y1="19" x2="20" y2="19"/>
+                                    </svg>
+                                </div>
+                                <div class="action-details">
+                                    <h4>Custom SQL Query</h4>
+                                    <p>Run complex SQL expressions manually</p>
+                                </div>
+                            </button>
+                            
+                            <button class="quick-action-card" onclick="app.navigateToTab('admin-portal')">
+                                <div class="action-icon text-success">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+                                        <circle cx="9" cy="7" r="4"/>
+                                    </svg>
+                                </div>
+                                <div class="action-details">
+                                    <h4>Add New Student</h4>
+                                    <p>Open visual forms for record insert</p>
+                                </div>
+                            </button>
+
+                            <button class="quick-action-card" id="qa-run-averages">
+                                <div class="action-icon text-warning">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="18" y1="20" x2="18" y2="10"/>
+                                        <line x1="12" y1="20" x2="12" y2="4"/>
+                                        <line x1="6" y1="20" x2="6" y2="14"/>
+                                    </svg>
+                                </div>
+                                <div class="action-details">
+                                    <h4>Course Report</h4>
+                                    <p>Run average course grades query</p>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- SQL Workspace Panel -->
+            <section class="tab-panel" id="panel-sql-workspace">
+                <div class="sql-workspace-grid">
+                    <!-- Left: SQL Input Console -->
+                    <div class="workspace-main">
+                        <div class="card editor-card">
+                            <div class="card-header">
+                                <div class="editor-header-left">
+                                    <h3 class="card-title">Interactive Query Editor</h3>
+                                    <span class="editor-help-text">Press <kbd>Ctrl</kbd> + <kbd>Enter</kbd> to run</span>
+                                </div>
+                                <div class="editor-actions">
+                                    <button class="btn btn-sm btn-outline-alt" id="sql-clear-btn" title="Clear Editor">
+                                        Clear
+                                    </button>
+                                    <button class="btn btn-sm btn-outline-alt" id="sql-format-btn" title="Format SQL Text">
+                                        Format
+                                    </button>
+                                    <button class="btn btn-sm btn-primary" id="sql-run-btn">
+                                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                            <polygon points="5 3 19 12 5 21 5 3"/>
+                                        </svg>
+                                        Execute
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="editor-wrapper">
+                                <div class="line-numbers" id="editor-line-numbers">
+                                    <span>1</span>
+                                </div>
+                                <textarea class="sql-editor" id="sql-query-input" spellcheck="false" placeholder="-- Write SQL queries here e.g.&#10;SELECT * FROM Student;&#10;"></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Error Box (Collapsed by default) -->
+                        <div class="sql-error-box hidden" id="sql-error-console">
+                            <div class="error-header">
+                                <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="10"/>
+                                    <line x1="12" y1="8" x2="12" y2="12"/>
+                                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                                </svg>
+                                <span>SQL Syntax/Execution Error</span>
+                            </div>
+                            <div class="error-message" id="sql-error-text"></div>
+                        </div>
+
+                        <!-- SQL Results Container -->
+                        <div class="card results-card">
+                            <div class="card-header">
+                                <div class="results-meta">
+                                    <h3 class="card-title">Query Results</h3>
+                                    <span id="results-count-label" class="results-stats">No query executed</span>
+                                </div>
+                                <div class="results-export-actions hidden" id="results-export-buttons">
+                                    <button class="btn btn-xs btn-outline" id="export-csv-btn">
+                                        CSV
+                                    </button>
+                                    <button class="btn btn-xs btn-outline" id="export-json-btn">
+                                        JSON
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body no-padding scroll-container" id="results-body-wrapper">
+                                <div class="empty-state" id="results-empty-state">
+                                    <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                        <rect x="4" y="4" width="16" height="16" rx="2"/>
+                                        <line x1="9" y1="9" x2="15" y2="9"/>
+                                        <line x1="9" y1="13" x2="15" y2="13"/>
+                                        <line x1="9" y1="17" x2="13" y2="17"/>
+                                    </svg>
+                                    <p class="empty-state-text">Run a SELECT, INSERT, UPDATE, or DELETE query above to view results.</p>
+                                </div>
+                                <div class="table-responsive hidden" id="results-table-container">
+                                    <table class="data-table result-data-table" id="sql-result-table">
+                                        <thead>
+                                            <!-- Dynamically generated -->
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dynamically generated -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Sidebar: Quick Queries / Tutorial -->
+                    <aside class="workspace-sidebar">
+                        <div class="card query-bank-card">
+                            <div class="card-header">
+                                <h3 class="card-title">SQL Query Book</h3>
+                            </div>
+                            <div class="card-body scroll-container bank-body">
+                                <div class="query-bank-section">
+                                    <h4 class="section-title">A. Basic Queries</h4>
+                                    <div class="bank-list">
+                                        <button class="query-bank-item" data-query="SELECT * FROM Student;">
+                                            <span>View All Students</span>
+                                            <code>SELECT * FROM Student;</code>
+                                        </button>
+                                        <button class="query-bank-item" data-query="SELECT * FROM Course;">
+                                            <span>List All Courses</span>
+                                            <code>SELECT * FROM Course;</code>
+                                        </button>
+                                        <button class="query-bank-item" data-query="SELECT name, gender, phone FROM Student WHERE gender = 'Female';">
+                                            <span>Filter Female Students</span>
+                                            <code>SELECT ... WHERE gender='Female';</code>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="query-bank-section">
+                                    <h4 class="section-title">B. Joins & Relationships</h4>
+                                    <div class="bank-list">
+                                        <button class="query-bank-item" data-query="SELECT s.name AS student_name, m.subject, m.marks, m.grade&#10;FROM Student s&#10;JOIN Marks m ON s.student_id = m.student_id;&#10;">
+                                            <span>Student Grades Table</span>
+                                            <code>Student JOIN Marks</code>
+                                        </button>
+                                        <button class="query-bank-item" data-query="SELECT s.name AS student_name, f.total_amount, f.paid_amount, (f.total_amount - f.paid_amount) AS balance_due, f.status&#10;FROM Student s&#10;JOIN Fees f ON s.student_id = f.student_id;&#10;">
+                                            <span>Fee Payment Records</span>
+                                            <code>Student JOIN Fees</code>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="query-bank-section">
+                                    <h4 class="section-title">C. Grouping & Aggregates</h4>
+                                    <div class="bank-list">
+                                        <button class="query-bank-item" data-query="SELECT subject, AVG(marks) AS average_score, MAX(marks) AS highest_score, COUNT(*) AS total_students&#10;FROM Marks&#10;GROUP BY subject;&#10;">
+                                            <span>Subject Performance Metrics</span>
+                                            <code>AVG, MAX & GROUP BY</code>
+                                        </button>
+                                        <button class="query-bank-item" data-query="SELECT s.name, COUNT(a.attendance_id) AS total_classes,&#10;SUM(CASE WHEN a.status = 'Present' THEN 1 ELSE 0 END) AS classes_attended,&#10;ROUND((SUM(CASE WHEN a.status = 'Present' THEN 1.0 ELSE 0.0 END) / COUNT(a.attendance_id)) * 100, 1) AS attendance_percentage&#10;FROM Student s&#10;JOIN Attendance a ON s.student_id = a.student_id&#10;GROUP BY s.student_id, s.name;&#10;">
+                                            <span>Detailed Attendance Rate (%)</span>
+                                            <code>Aggregates & CASE WHEN</code>
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <div class="query-bank-section">
+                                    <h4 class="section-title">D. Subqueries & Filters</h4>
+                                    <div class="bank-list">
+                                        <button class="query-bank-item" data-query="SELECT * FROM Student&#10;WHERE student_id IN (&#10;    SELECT student_id FROM Marks WHERE marks < 50&#10;);&#10;">
+                                            <span>Students Failing Any Subject</span>
+                                            <code>WHERE ID IN (Subquery)</code>
+                                        </button>
+                                        <button class="query-bank-item" data-query="SELECT * FROM Student&#10;WHERE student_id IN (&#10;    SELECT student_id FROM Fees WHERE status = 'Unpaid' OR status = 'Partial'&#10;);&#10;">
+                                            <span>Students with Pending Fees</span>
+                                            <code>WHERE ID IN (Subquery)</code>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </section>
+
+            <!-- Admin Portal Panel -->
+            <section class="tab-panel" id="panel-admin-portal">
+                <div class="admin-grid">
+                    <!-- Left: Form selectors & Active GUI Form -->
+                    <div class="admin-form-pane">
+                        <div class="card form-container-card">
+                            <div class="card-header admin-sub-header">
+                                <div class="sub-tabs">
+                                    <button class="sub-tab-btn active" data-form="student-form">Student Registry</button>
+                                    <button class="sub-tab-btn" data-form="marks-form">Academics</button>
+                                    <button class="sub-tab-btn" data-form="attendance-form">Attendance</button>
+                                    <button class="sub-tab-btn" data-form="fees-form">Financials</button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <!-- Student Management Form -->
+                                <form id="form-student" class="admin-form active-form">
+                                    <div class="form-instruction-row">
+                                        <h3>Register or Update Student Details</h3>
+                                        <p class="text-secondary text-xs">Fills properties inside the <code>Student</code> table schema.</p>
+                                    </div>
+                                    
+                                    <div class="form-row-grid col-3">
+                                        <div class="form-group">
+                                            <label for="admin-std-id">Student ID</label>
+                                            <input type="number" id="admin-std-id" placeholder="e.g. 101" required>
+                                            <span class="field-hint">Use existing ID to UPDATE record</span>
+                                        </div>
+                                        <div class="form-group grid-span-2">
+                                            <label for="admin-std-name">Full Name</label>
+                                            <input type="text" id="admin-std-name" placeholder="e.g. Rahul Kumar" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row-grid">
+                                        <div class="form-group">
+                                            <label for="admin-std-gender">Gender</label>
+                                            <select id="admin-std-gender" required>
+                                                <option value="" disabled selected>Select Gender</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-std-dob">Date of Birth</label>
+                                            <input type="date" id="admin-std-dob" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-std-phone">Phone Number</label>
+                                            <input type="tel" id="admin-std-phone" placeholder="9876543210" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-group">
+                                        <label for="admin-std-address">Residential Address</label>
+                                        <input type="text" id="admin-std-address" placeholder="Hyderabad, Telangana" required>
+                                    </div>
+
+                                    <div class="form-actions-row">
+                                        <button type="button" class="btn btn-outline text-danger" id="admin-std-delete-btn">
+                                            Delete Student
+                                        </button>
+                                        <button type="submit" class="btn btn-success" id="admin-std-submit-btn">
+                                            Save Record
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <!-- Marks Management Form -->
+                                <form id="form-marks" class="admin-form">
+                                    <div class="form-instruction-row">
+                                        <h3>Grade Academic Performance</h3>
+                                        <p class="text-secondary text-xs">Manipulates marks database records under `Marks` schema.</p>
+                                    </div>
+
+                                    <div class="form-row-grid">
+                                        <div class="form-group">
+                                            <label for="admin-mark-student">Student Name</label>
+                                            <select id="admin-mark-student" required>
+                                                <option value="" disabled selected>Select Student</option>
+                                                <!-- Populated Dynamically -->
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-mark-subject">Subject</label>
+                                            <select id="admin-mark-subject" required>
+                                                <option value="" disabled selected>Select Subject</option>
+                                                <option value="Mathematics">Mathematics</option>
+                                                <option value="Physics">Physics</option>
+                                                <option value="Chemistry">Chemistry</option>
+                                                <option value="Computer Science">Computer Science</option>
+                                                <option value="English">English</option>
+                                            </select>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row-grid">
+                                        <div class="form-group">
+                                            <label for="admin-mark-value">Marks Achieved (0 - 100)</label>
+                                            <input type="number" id="admin-mark-value" min="0" max="100" placeholder="e.g. 85" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-mark-grade">Calculated Grade</label>
+                                            <input type="text" id="admin-mark-grade" placeholder="A+" readonly>
+                                            <span class="field-hint">Auto-evaluated by logic</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions-row">
+                                        <div></div>
+                                        <button type="submit" class="btn btn-success">
+                                            Submit Mark Sheet
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <!-- Attendance Form -->
+                                <form id="form-attendance" class="admin-form">
+                                    <div class="form-instruction-row">
+                                        <h3>Record Daily Attendance</h3>
+                                        <p class="text-secondary text-xs">Inserts records into the <code>Attendance</code> database log.</p>
+                                    </div>
+
+                                    <div class="form-row-grid">
+                                        <div class="form-group">
+                                            <label for="admin-att-student">Select Student</label>
+                                            <select id="admin-att-student" required>
+                                                <option value="" disabled selected>Select Student</option>
+                                                <!-- Dynamic -->
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-att-date">Attendance Date</label>
+                                            <input type="date" id="admin-att-date" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-att-status">Attendance Status</label>
+                                            <div class="radio-group-container">
+                                                <label class="radio-label">
+                                                    <input type="radio" name="admin-att-status" value="Present" checked>
+                                                    <span class="custom-radio present">Present</span>
+                                                </label>
+                                                <label class="radio-label">
+                                                    <input type="radio" name="admin-att-status" value="Absent">
+                                                    <span class="custom-radio absent">Absent</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions-row">
+                                        <div></div>
+                                        <button type="submit" class="btn btn-success">
+                                            Log Status
+                                        </button>
+                                    </div>
+                                </form>
+
+                                <!-- Fees Form -->
+                                <form id="form-fees" class="admin-form">
+                                    <div class="form-instruction-row">
+                                        <h3>Manage Student Tuition Fees</h3>
+                                        <p class="text-secondary text-xs">Updates financial records in the <code>Fees</code> database table.</p>
+                                    </div>
+
+                                    <div class="form-row-grid">
+                                        <div class="form-group">
+                                            <label for="admin-fee-student">Student Name</label>
+                                            <select id="admin-fee-student" required>
+                                                <option value="" disabled selected>Select Student</option>
+                                                <!-- Dynamic -->
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-fee-total">Total Term Fee ($)</label>
+                                            <input type="number" id="admin-fee-total" placeholder="e.g. 5000" min="0" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-row-grid">
+                                        <div class="form-group">
+                                            <label for="admin-fee-paid">Paid Amount ($)</label>
+                                            <input type="number" id="admin-fee-paid" placeholder="e.g. 2000" min="0" required>
+                                        </div>
+                                        <div class="form-group">
+                                            <label for="admin-fee-due">Due Date</label>
+                                            <input type="date" id="admin-fee-due" required>
+                                        </div>
+                                    </div>
+
+                                    <div class="form-actions-row">
+                                        <div></div>
+                                        <button type="submit" class="btn btn-success">
+                                            Update Financial Record
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: SQL live generation -->
+                    <div class="admin-sql-pane">
+                        <div class="card live-sql-card">
+                            <div class="card-header">
+                                <h3 class="card-title">Live SQL Generator</h3>
+                                <span class="badge badge-pulse">Real-time translator</span>
+                            </div>
+                            <div class="card-body console-view">
+                                <p class="console-desc">Below SQL script is dynamically generated based on your entries above. Execution edits the live database schema.</p>
+                                <div class="live-sql-code-wrapper">
+                                    <pre><code class="language-sql" id="live-sql-preview">-- Select a sub-tab and fill forms to view SQL statement</code></pre>
+                                </div>
+                                <div class="live-sql-actions">
+                                    <button class="btn btn-sm btn-outline-alt" id="admin-sql-send-btn" disabled>
+                                        Send to Workspace
+                                    </button>
+                                    <button class="btn btn-sm btn-success" id="admin-sql-execute-btn" disabled>
+                                        Run Query
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Student Portal Panel -->
+            <section class="tab-panel" id="panel-student-portal">
+                <div class="student-portal-container">
+                    <!-- Top Selector Card -->
+                    <div class="card student-selector-card">
+                        <div class="card-body student-selector-body">
+                            <label for="student-portal-search-select">Select Student Record to Inspect Profile:</label>
+                            <div class="selector-controls">
+                                <select id="student-portal-search-select" class="student-large-select">
+                                    <option value="" disabled selected>-- Select Student --</option>
+                                    <!-- Populated dynamically -->
+                                </select>
+                                <button class="btn btn-primary" id="student-portal-view-btn">
+                                    Load Profile
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Student Profile Dashboard Details (Hidden by default, shown once load profile is clicked) -->
+                    <div class="student-profile-dashboard hidden" id="student-details-dashboard">
+                        <!-- Profile Card and Stats -->
+                        <div class="student-layout-sidebar">
+                            <!-- Basic Profile info -->
+                            <div class="card profile-badge-card">
+                                <div class="card-body centering-content">
+                                    <div class="profile-avatar" id="student-profile-avatar-char">S</div>
+                                    <h2 id="student-profile-name">Sarah Connor</h2>
+                                    <span class="badge bg-primary-soft" id="student-profile-id-tag">Student ID: 101</span>
+                                    
+                                    <div class="divider"></div>
+                                    
+                                    <div class="profile-meta-list">
+                                        <div class="meta-item">
+                                            <span class="meta-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                                                </svg>
+                                            </span>
+                                            <div class="meta-desc">
+                                                <span class="meta-lbl">Date of Birth</span>
+                                                <span class="meta-val" id="student-profile-dob">1990-05-15</span>
+                                            </div>
+                                        </div>
+                                        <div class="meta-item">
+                                            <span class="meta-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M12 21a9.004 9.004 0 0 0 8.716-6.747M12 21a9.004 9.004 0 0 1-8.716-6.747M12 21c2.485 0 4.5-4.03 4.5-9S14.485 3 12 3m0 18c-2.485 0-4.5-4.03-4.5-9S9.515 3 12 3"/>
+                                                </svg>
+                                            </span>
+                                            <div class="meta-desc">
+                                                <span class="meta-lbl">Gender</span>
+                                                <span class="meta-val" id="student-profile-gender">Female</span>
+                                            </div>
+                                        </div>
+                                        <div class="meta-item">
+                                            <span class="meta-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
+                                                </svg>
+                                            </span>
+                                            <div class="meta-desc">
+                                                <span class="meta-lbl">Phone</span>
+                                                <span class="meta-val" id="student-profile-phone">9876543210</span>
+                                            </div>
+                                        </div>
+                                        <div class="meta-item">
+                                            <span class="meta-icon">
+                                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                                                </svg>
+                                            </span>
+                                            <div class="meta-desc">
+                                                <span class="meta-lbl">Address</span>
+                                                <span class="meta-val text-wrap" id="student-profile-address">San Francisco, CA</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Main profile visual data -->
+                        <div class="student-layout-content">
+                            <!-- Metrics cards -->
+                            <div class="student-stats-row">
+                                <!-- GPA / Academics Summary -->
+                                <div class="card student-stat-card">
+                                    <div class="card-header borderless">
+                                        <span class="stat-lbl">GPA Average</span>
+                                    </div>
+                                    <div class="card-body stat-val-box">
+                                        <h1 id="student-gpa-val">0.0</h1>
+                                        <p id="student-gpa-sub">Passing grade threshold: 50%</p>
+                                    </div>
+                                </div>
+
+                                <!-- Attendance Radial Chart -->
+                                <div class="card student-stat-card">
+                                    <div class="card-header borderless">
+                                        <span class="stat-lbl">Attendance Rate</span>
+                                    </div>
+                                    <div class="card-body center-chart">
+                                        <div class="circular-progress-container">
+                                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                                <path class="circle-fill" id="student-attendance-progress" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831"/>
+                                            </svg>
+                                            <div class="percentage-overlay" id="student-attendance-pct">0%</div>
+                                        </div>
+                                        <p id="student-attendance-classes-count" class="text-xs text-secondary mt-sm">0 of 0 classes logged</p>
+                                    </div>
+                                </div>
+
+                                <!-- Financial summary card -->
+                                <div class="card student-stat-card">
+                                    <div class="card-header borderless">
+                                        <span class="stat-lbl">Tuition Dues Status</span>
+                                    </div>
+                                    <div class="card-body flex-financial-status">
+                                        <div class="badge-status-container" id="student-fee-badge-container">
+                                            <span class="badge bg-success-soft" id="student-fee-status-badge">PAID</span>
+                                        </div>
+                                        <div class="fees-numeric-metrics">
+                                            <div class="fee-num-row">
+                                                <span class="text-secondary text-xs">Total:</span>
+                                                <strong id="student-fee-total-lbl">$0</strong>
+                                            </div>
+                                            <div class="fee-num-row">
+                                                <span class="text-secondary text-xs">Remaining:</span>
+                                                <strong class="text-warning" id="student-fee-due-lbl">$0</strong>
+                                            </div>
+                                        </div>
+                                        <div class="fee-progress-bar-track">
+                                            <div class="fee-progress-bar-fill" id="student-fee-progress-bar" style="width: 0%;"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Academics Marks Table -->
+                            <div class="card flex-grow-1">
+                                <div class="card-header">
+                                    <h3 class="card-title">Subject Marks & Term Sheet</h3>
+                                </div>
+                                <div class="card-body no-padding table-responsive">
+                                    <table class="data-table" id="student-academics-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Subject</th>
+                                                <th>Marks Secured</th>
+                                                <th>Grade Assigned</th>
+                                                <th>Performance</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            <!-- Dynamically generated rows -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- SQL Queries Executed Log -->
+                            <div class="card student-sql-log-card">
+                                <div class="card-header">
+                                    <h3 class="card-title">Under-the-Hood SQL Queries</h3>
+                                    <span class="card-badge bg-info-soft">How data was retrieved</span>
+                                </div>
+                                <div class="card-body console-view no-padding">
+                                    <pre class="student-console"><code id="student-profile-sql-logs">-- Select profile to trace execution logs</code></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Empty state before selector -->
+                    <div class="empty-state" id="student-portal-empty-state">
+                        <svg class="empty-state-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/>
+                        </svg>
+                        <p class="empty-state-text">Select a student record above to view their academic transcript and attendance metrics.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Schema Map Panel -->
+            <section class="tab-panel" id="panel-schema-viewer">
+                <div class="schema-layout-container">
+                    <p class="schema-intro text-secondary">
+                        The Entity-Relationship Structure of the Student Database Management System. Click columns to view relations and constraints.
+                    </p>
+
+                    <div class="schema-diagram" id="schema-interactive-map">
+                        <!-- Table 1: Student -->
+                        <div class="schema-table-card" id="schema-tbl-student" data-table="Student">
+                            <div class="schema-table-header student-header">
+                                <h4>Student Table</h4>
+                            </div>
+                            <ul class="schema-columns-list">
+                                <li class="schema-column pk" data-column="student_id">
+                                    <span class="col-name">student_id</span>
+                                    <span class="col-type">INT <small class="lbl-pk">PK</small></span>
+                                </li>
+                                <li class="schema-column" data-column="name">
+                                    <span class="col-name">name</span>
+                                    <span class="col-type">VARCHAR(50)</span>
+                                </li>
+                                <li class="schema-column" data-column="gender">
+                                    <span class="col-name">gender</span>
+                                    <span class="col-type">VARCHAR(10)</span>
+                                </li>
+                                <li class="schema-column" data-column="dob">
+                                    <span class="col-name">dob</span>
+                                    <span class="col-type">DATE</span>
+                                </li>
+                                <li class="schema-column" data-column="phone">
+                                    <span class="col-name">phone</span>
+                                    <span class="col-type">VARCHAR(15)</span>
+                                </li>
+                                <li class="schema-column" data-column="address">
+                                    <span class="col-name">address</span>
+                                    <span class="col-type">VARCHAR(100)</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Connection Point: Student -> Marks, Student -> Attendance, Student -> Fees -->
+
+                        <!-- Table 2: Course -->
+                        <div class="schema-table-card" id="schema-tbl-course" data-table="Course">
+                            <div class="schema-table-header course-header">
+                                <h4>Course Table</h4>
+                            </div>
+                            <ul class="schema-columns-list">
+                                <li class="schema-column pk" data-column="course_id">
+                                    <span class="col-name">course_id</span>
+                                    <span class="col-type">INT <small class="lbl-pk">PK</small></span>
+                                </li>
+                                <li class="schema-column" data-column="course_name">
+                                    <span class="col-name">course_name</span>
+                                    <span class="col-type">VARCHAR(50)</span>
+                                </li>
+                                <li class="schema-column" data-column="duration">
+                                    <span class="col-name">duration</span>
+                                    <span class="col-type">VARCHAR(20)</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Table 3: Marks -->
+                        <div class="schema-table-card" id="schema-tbl-marks" data-table="Marks">
+                            <div class="schema-table-header marks-header">
+                                <h4>Marks Table</h4>
+                            </div>
+                            <ul class="schema-columns-list">
+                                <li class="schema-column pk" data-column="mark_id">
+                                    <span class="col-name">mark_id</span>
+                                    <span class="col-type">INT <small class="lbl-pk">PK</small></span>
+                                </li>
+                                <li class="schema-column fk" data-column="student_id" data-ref="Student.student_id">
+                                    <span class="col-name">student_id</span>
+                                    <span class="col-type">INT <small class="lbl-fk">FK</small></span>
+                                </li>
+                                <li class="schema-column" data-column="subject">
+                                    <span class="col-name">subject</span>
+                                    <span class="col-type">VARCHAR(50)</span>
+                                </li>
+                                <li class="schema-column" data-column="marks">
+                                    <span class="col-name">marks</span>
+                                    <span class="col-type">INT</span>
+                                </li>
+                                <li class="schema-column" data-column="grade">
+                                    <span class="col-name">grade</span>
+                                    <span class="col-type">VARCHAR(5)</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Table 4: Attendance -->
+                        <div class="schema-table-card" id="schema-tbl-attendance" data-table="Attendance">
+                            <div class="schema-table-header attendance-header">
+                                <h4>Attendance Table</h4>
+                            </div>
+                            <ul class="schema-columns-list">
+                                <li class="schema-column pk" data-column="attendance_id">
+                                    <span class="col-name">attendance_id</span>
+                                    <span class="col-type">INT <small class="lbl-pk">PK</small></span>
+                                </li>
+                                <li class="schema-column fk" data-column="student_id" data-ref="Student.student_id">
+                                    <span class="col-name">student_id</span>
+                                    <span class="col-type">INT <small class="lbl-fk">FK</small></span>
+                                </li>
+                                <li class="schema-column" data-column="date">
+                                    <span class="col-name">date</span>
+                                    <span class="col-type">DATE</span>
+                                </li>
+                                <li class="schema-column" data-column="status">
+                                    <span class="col-name">status</span>
+                                    <span class="col-type">VARCHAR(10)</span>
+                                </li>
+                            </ul>
+                        </div>
+
+                        <!-- Table 5: Fees -->
+                        <div class="schema-table-card" id="schema-tbl-fees" data-table="Fees">
+                            <div class="schema-table-header fees-header">
+                                <h4>Fees Table</h4>
+                            </div>
+                            <ul class="schema-columns-list">
+                                <li class="schema-column pk" data-column="fee_id">
+                                    <span class="col-name">fee_id</span>
+                                    <span class="col-type">INT <small class="lbl-pk">PK</small></span>
+                                </li>
+                                <li class="schema-column fk" data-column="student_id" data-ref="Student.student_id">
+                                    <span class="col-name">student_id</span>
+                                    <span class="col-type">INT <small class="lbl-fk">FK</small></span>
+                                </li>
+                                <li class="schema-column" data-column="total_amount">
+                                    <span class="col-name">total_amount</span>
+                                    <span class="col-type">DECIMAL</span>
+                                </li>
+                                <li class="schema-column" data-column="paid_amount">
+                                    <span class="col-name">paid_amount</span>
+                                    <span class="col-type">DECIMAL</span>
+                                </li>
+                                <li class="schema-column" data-column="due_date">
+                                    <span class="col-name">due_date</span>
+                                    <span class="col-type">DATE</span>
+                                </li>
+                                <li class="schema-column" data-column="status">
+                                    <span class="col-name">status</span>
+                                    <span class="col-type">VARCHAR(15)</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Notification Toast Container -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Application Script -->
+    <script src="app.js"></script>
+</body>
+</html>
